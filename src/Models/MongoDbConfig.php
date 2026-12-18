@@ -74,6 +74,8 @@ class MongoDbConfig extends BaseServiceConfigModel
         }
 
 
+        MongoDb::checkDriverOptions($this->getAttribute('driver_options'));
+
         return parent::validate($data, $throwException);
     }
 

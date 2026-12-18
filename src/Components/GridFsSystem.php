@@ -7,6 +7,7 @@ use DreamFactory\Core\Exceptions\NotFoundException;
 use DreamFactory\Core\Exceptions\NotImplementedException;
 use DreamFactory\Core\File\Components\RemoteFileSystem;
 use DreamFactory\Core\Exceptions\DfException;
+use DreamFactory\Core\MongoDb\Services\MongoDb;
 use DreamFactory\Core\Utility\FileUtilities;
 
 use MongoDB\Client as MongoDBClient;
@@ -83,6 +84,7 @@ class GridFsSystem extends RemoteFileSystem
         }
 
         $driverOptions = (array)Arr::get($config, 'driver_options');
+        MongoDb::checkDriverOptions($driverOptions);
         if (null !== $context = Arr::get($driverOptions, 'context')) {
             //  Automatically creates a stream from context
             $config['driver_options']['context'] = stream_context_create($context);

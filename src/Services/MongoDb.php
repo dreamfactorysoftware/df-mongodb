@@ -7,6 +7,7 @@ use DreamFactory\Core\Database\Services\BaseDbService;
 use DreamFactory\Core\Exceptions\InternalServerErrorException;
 use DreamFactory\Core\MongoDb\Database\Schema\Schema as DatabaseSchema;
 use DreamFactory\Core\MongoDb\Resources\Table;
+use DreamFactory\Core\Utility\ScriptingSetting;
 use Illuminate\Database\DatabaseManager;
 use MongoDB\Laravel\Connection;
 use \Illuminate\Support\Arr;
@@ -93,6 +94,7 @@ class MongoDb extends BaseDbService
         }
 
         $driverOptions = (array)Arr::get($this->config, 'driver_options');
+        static::checkDriverOptions($driverOptions);
         if (null !== $context = Arr::get($driverOptions, 'context')) {
             //  Automatically creates a stream from context
             $this->config['driver_options']['context'] = stream_context_create($context);
@@ -105,6 +107,29 @@ class MongoDb extends BaseDbService
             $prefix = $host . $port . $username . $db;
         }
         $this->setConfigBasedCachePrefix($prefix . ':');
+    }
+
+    /**
+     * While all scripting is disabled for this instance, refuses the driver option autoEncryption, with which the
+     * MongoDB driver loads the crypt_shared library or starts mongocryptd as configured.
+     *
+     * @param mixed $driverOptions
+     *
+     * @throws \DreamFactory\Core\Exceptions\ServiceUnavailableException
+     */
+    public static function checkDriverOptions($driverOptions)
+    {
+        if (!is_array($driverOptions)) {
+            return;
+        }
+        foreach (array_keys($driverOptions) as $key) {
+            if (0 === strcasecmp((string)$key, 'autoEncryption')) {
+                ScriptingSetting::check(
+                    'The MongoDB driver option autoEncryption',
+                    'Remove it from the driver options.'
+                );
+            }
+        }
     }
 
     public function getResourceHandlers()
