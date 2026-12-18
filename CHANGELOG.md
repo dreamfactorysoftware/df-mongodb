@@ -3,6 +3,8 @@ All notable changes to this project will be documented in this file.
 This project adheres to [Semantic Versioning](http://semver.org/).
 
 ## [Unreleased]
+### Changed
+- With `DF_SCRIPTING_DISABLE=all`, the driver option `autoEncryption` is refused (503) when a configuration is saved and when a MongoDB or GridFS service connects.
 ## [0.16.0] - 2019-07-15
 ### Changed
 - Licensing changes
